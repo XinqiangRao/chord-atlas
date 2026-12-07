@@ -61,9 +61,10 @@ kbd {
   align-self: center; width: 30px; height: 30px; border-radius: 9px; display: grid; place-items: center;
   background: linear-gradient(145deg, var(--gold2), #e08f12); color: #2a1500; font-size: 18px; font-weight: 700;
 }
-.brand-name { font-family: var(--serif); font-size: 22px; font-weight: 700; letter-spacing: 2px; }
+.brand-name { font-family: var(--serif); font-size: 21px; font-weight: 700; letter-spacing: .2px; }
+.brand-name b { font-weight: 700; color: var(--gold2); }
 .brand-sub { font-size: 12px; color: var(--gold-dim); letter-spacing: 1px; }
-.search { position: relative; flex: 1; max-width: 560px; margin: 0 auto; }
+.search { position: relative; flex: 1; min-width: 0; max-width: 560px; margin: 0 auto; }
 .search input {
   width: 100%; height: 40px; padding: 0 44px 0 40px; border-radius: 12px;
   border: 1px solid var(--line2); background: var(--bg2); color: var(--cream); font: inherit; font-size: 15px;
@@ -241,6 +242,8 @@ kbd {
 .btn.accent.on { background: var(--gold); border-color: var(--gold); color: #2a1500; font-weight: 600; }
 .top-identify { flex: 0 0 auto; border-color: var(--gold-dim); color: var(--gold2); background: rgba(243, 181, 63, .1); }
 .top-identify:hover { background: rgba(243, 181, 63, .2); }
+.lang-btn { flex: 0 0 auto; min-width: 44px; padding: 0 11px; font-size: 13px; font-weight: 600; color: var(--muted); }
+.lang-btn:hover { color: var(--cream); }
 #guitarPanel.identify { border-color: var(--gold-dim); box-shadow: 0 0 0 1px rgba(243, 181, 63, .25), 0 10px 40px rgba(243, 181, 63, .08); }
 .fb-svg.picking .fb-cell { cursor: pointer; }
 .fb-cell-dot { fill: #2a1500; opacity: 0; transition: opacity .1s; pointer-events: none; }
@@ -285,7 +288,7 @@ kbd {
 .id-alt span { font-size: 12.5px; color: var(--muted); }
 
 /* ---------- 指法卡片 ---------- */
-.voicing-head { display: flex; align-items: baseline; justify-content: space-between; gap: 12px; margin: 22px 0 12px; }
+.voicing-head { display: flex; flex-wrap: wrap; align-items: baseline; justify-content: space-between; gap: 4px 12px; margin: 22px 0 12px; }
 .voicing-head h3 { margin: 0; font-size: 15px; font-weight: 600; color: var(--cream); letter-spacing: 1px; }
 .voicing-head small { margin-left: 8px; font-weight: 400; color: var(--faint); letter-spacing: 0; }
 .voicings { display: grid; grid-template-columns: repeat(auto-fill, minmax(132px, 1fr)); gap: 12px; }
@@ -378,6 +381,13 @@ kbd {
 @keyframes bodyPulse { 0% { transform: scale(1); } 30% { transform: scale(1.28); filter: brightness(1.35); } 100% { transform: scale(1); } }
 @keyframes keyHit { 0% { transform: translateY(0); filter: brightness(1); } 25% { transform: translateY(3px); filter: brightness(1.25); } 100% { transform: translateY(0); filter: brightness(1); } }
 
+/* 英文界面：中文用的宽字距对拉丁字母来说太松 */
+:lang(en) .panel h2, :lang(en) .id-empty b { letter-spacing: .3px; }
+:lang(en) .kicker, :lang(en) .tgroup-name, :lang(en) .id-kicker { letter-spacing: 1.2px; text-transform: uppercase; font-size: 11px; }
+:lang(en) .kicker span, :lang(en) .tgroup-name span { text-transform: none; font-size: 11px; }
+:lang(en) .brand-sub, :lang(en) .panel h2 small, :lang(en) .struct b, :lang(en) .bass-row b,
+:lang(en) .id-head > b, :lang(en) .id-alts > b, :lang(en) .voicing-head h3, :lang(en) .piano-notes b { letter-spacing: .3px; }
+
 @media (prefers-reduced-motion: reduce) {
   *, *::before, *::after { animation: none !important; transition: none !important; }
   html { scroll-behavior: auto; }
@@ -410,7 +420,10 @@ kbd {
   .dia-row > div { grid-template-columns: repeat(7, minmax(64px, 1fr)); overflow-x: auto; }
 }
 @media (max-width: 560px) {
-  .brand-name { font-size: 19px; letter-spacing: 1px; }
+  .brand-name { font-size: 17px; letter-spacing: 0; }
+  .brand-mark { display: none; }
+  .topbar { gap: 8px; }
+  .lang-btn { min-width: 40px; padding: 0 9px; }
   .search-kbd { display: none; }
   .f-deg { font-size: 32px; }
   .f-tone { min-width: 46px; padding: 2px 5px 6px; }

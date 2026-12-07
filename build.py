@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 """把 index.html + css + js 合并成一个独立的 HTML 文件，方便直接发给别人。
-用法：python3 build.py   →  生成 dist/和弦典.html
+用法：python3 build.py   →  生成 dist/RichardChords.html
 """
 import pathlib
 import re
@@ -21,7 +21,7 @@ def inline_js(m):
 html = re.sub(r'<link rel="stylesheet" href="([^"]+)">', inline_css, html)
 html = re.sub(r'<script src="([^"]+)"></script>', inline_js, html)
 
-out = root / "dist" / "和弦典.html"
+out = root / "dist" / "RichardChords.html"
 out.parent.mkdir(exist_ok=True)
 out.write_text(html, encoding="utf-8")
 print(f"{out}  {out.stat().st_size / 1024:.0f} KB")

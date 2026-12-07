@@ -22,6 +22,20 @@
     7: '纯五度', 8: '小六度', 9: '大六度', 10: '小七度', 11: '大七度',
   };
 
+  const INTERVAL_EN = {
+    '1': 'Root', '2': 'Major 2nd', 'b3': 'Minor 3rd', '3': 'Major 3rd', '4': 'Perfect 4th',
+    'b5': 'Diminished 5th', '5': 'Perfect 5th', '#5': 'Augmented 5th', '6': 'Major 6th',
+    'bb7': 'Diminished 7th', 'b7': 'Minor 7th', '7': 'Major 7th',
+    'b9': 'Minor 9th', '9': 'Major 9th', '#9': 'Augmented 9th',
+    '11': 'Perfect 11th', '#11': 'Augmented 11th', 'b13': 'Minor 13th', '13': 'Major 13th',
+  };
+  const STEP_EN = {
+    1: 'minor 2nd', 2: 'major 2nd', 3: 'minor 3rd', 4: 'major 3rd', 5: 'perfect 4th', 6: 'tritone',
+    7: 'perfect 5th', 8: 'minor 6th', 9: 'major 6th', 10: 'minor 7th', 11: 'major 7th',
+  };
+  // 当前界面语言；没有加载 i18n.js（比如在 Node 里跑测试）时按中文处理
+  const isEn = () => !!(CA.I18N && CA.I18N.lang === 'en');
+
   function notePc(name) {
     let pc = LETTER_PC[name[0]];
     for (const c of name.slice(1)) pc += c === '#' ? 1 : -1;
@@ -64,14 +78,14 @@
   }
 
   const CATEGORIES = [
-    { id: 'triad', name: '三和弦' },
-    { id: 'sixth', name: '六和弦' },
-    { id: 'seventh', name: '七和弦' },
-    { id: 'add', name: '加音和弦' },
-    { id: 'ninth', name: '九和弦' },
-    { id: 'eleventh', name: '十一和弦' },
-    { id: 'thirteenth', name: '十三和弦' },
-    { id: 'altered', name: '变化属和弦' },
+    { id: 'triad', name: '三和弦', en: 'Triads' },
+    { id: 'sixth', name: '六和弦', en: 'Sixth chords' },
+    { id: 'seventh', name: '七和弦', en: 'Seventh chords' },
+    { id: 'add', name: '加音和弦', en: 'Added-tone chords' },
+    { id: 'ninth', name: '九和弦', en: 'Ninth chords' },
+    { id: 'eleventh', name: '十一和弦', en: 'Eleventh chords' },
+    { id: 'thirteenth', name: '十三和弦', en: 'Thirteenth chords' },
+    { id: 'altered', name: '变化属和弦', en: 'Altered dominants' },
   ];
 
   const TYPES = [];
@@ -210,6 +224,88 @@
   t('altered', '7#5#9', '7#5#9', '属七升五升九和弦', '1 3 #5 b7 #9', '最典型的 “alt” 和弦，来自变化音阶（超级洛克里亚）。',
     { alt: ['7alt', 'alt'], al: ['alt7', 'aug7#9'] });
 
+  // 各和弦类型的英文名与说明
+  const TYPE_EN = {
+    'maj': ['Major triad', 'Bright and stable. A major third with a minor third on top — the starting point of all harmony.'],
+    'm': ['Minor triad', 'Soft and melancholy. Lower the third of a major triad by a semitone: minor third below, major third above.'],
+    'dim': ['Diminished triad', 'Tense and unstable. Two stacked minor thirds, often used as a passing or leading-tone chord.'],
+    'aug': ['Augmented triad', 'Floating and dreamlike. Two stacked major thirds that split the octave into three equal parts.'],
+    'sus2': ['Suspended 2nd', 'Open and airy. A major second replaces the third, so the chord is neither major nor minor.'],
+    'sus4': ['Suspended 4th', 'Unresolved. A perfect fourth replaces the third and usually resolves back to the major triad.'],
+    '5': ['Power chord', 'Root and fifth only, no third. Clean and punchy under distortion — the staple of rock.'],
+    'b5': ['Major triad ♭5', 'A major triad with a lowered fifth, giving it a sharp, Lydian-like edge.'],
+
+    '6': ['Major 6th', 'A major triad plus a major sixth. Warm and vintage; often stands in for the major seventh as a tonic chord.'],
+    'm6': ['Minor 6th', 'A minor triad plus a major sixth, with the bright melancholy of the Dorian mode.'],
+    '69': ['Major 6/9', 'A major sixth chord with an added ninth. Full and free of tension; a favourite ending chord in jazz and bossa nova.'],
+    'm69': ['Minor 6/9', 'A minor sixth chord with an added ninth; a lush colour for the minor tonic.'],
+
+    '7': ['Dominant 7th', 'A major triad plus a minor seventh. The third and seventh form a tritone that pulls strongly toward the tonic.'],
+    'maj7': ['Major 7th', 'A major triad plus a major seventh. Soft, clear and a little urban; the I and IV seventh chords of a major key.'],
+    'm7': ['Minor 7th', 'A minor triad plus a minor seventh. Mellow and relaxed; the ii, iii and vi seventh chords of a major key.'],
+    'mMaj7': ['Minor-major 7th', 'A minor triad plus a major seventh. Mysterious and suspenseful; the tonic chord of harmonic minor.'],
+    'dim7': ['Diminished 7th', 'Three stacked minor thirds that split the octave into four equal parts. Extremely tense, and able to resolve in several directions.'],
+    'm7b5': ['Half-diminished 7th', 'A diminished triad plus a minor seventh; the ii chord of a minor ii–V–i.'],
+    '7sus4': ['Dominant 7th sus4', 'A dominant seventh with the fourth in place of the third, softening the dominant tension.'],
+    '7sus2': ['Dominant 7th sus2', 'A dominant seventh with the second in place of the third; open and slightly floating.'],
+    '7b5': ['Dominant 7th ♭5', 'A dominant seventh with a lowered fifth. It contains two tritones and is the core colour of tritone substitution.'],
+    '7#5': ['Augmented 7th', 'A dominant seventh with a raised fifth, which pulls strongly upward.'],
+    'maj7#5': ['Augmented major 7th', 'An augmented triad plus a major seventh. Bright and strange; the III chord of melodic minor.'],
+    'maj7b5': ['Major 7th ♭5', 'A major seventh with a lowered fifth; a hazy colour close to the Lydian mode.'],
+
+    'add9': ['Added 9th', 'A major triad with an added ninth and no seventh. Fresh and bright; it is everywhere in pop songs.'],
+    'madd9': ['Minor added 9th', 'A minor triad with an added ninth. The ninth sits a semitone below the minor third: delicate and wistful.'],
+    'add11': ['Added 11th', 'A major triad with an added fourth (eleventh). The semitone rub between third and fourth creates tension.'],
+    'madd11': ['Minor added 11th', 'A minor triad with an added fourth (eleventh). Spacious, with a folk and post-rock feel.'],
+
+    '9': ['Dominant 9th', 'A dominant seventh plus a major ninth; the signature sound of funk and blues.'],
+    'maj9': ['Major 9th', 'A major seventh plus a ninth. Rich, dreamy and sophisticated.'],
+    'm9': ['Minor 9th', 'A minor seventh plus a ninth. Smooth and soulful; a regular in R&B and neo-soul.'],
+    'mMaj9': ['Minor-major 9th', 'A minor-major seventh plus a ninth, with a film-noir sense of mystery.'],
+    '9sus4': ['Dominant 9th sus4', 'A dominant ninth with a suspended fourth; the same notes as a major triad a whole step below the root, played over that root (e.g. B♭/C).'],
+    '7b9': ['Dominant 7th ♭9', 'A dominant seventh plus a minor ninth. Dark and tense; the classic dominant chord of minor keys.'],
+    '7#9': ['Dominant 7th ♯9', 'The major third and the sharp ninth (the same pitch as a minor third) sound together. Gritty and bluesy; known as the Hendrix chord.'],
+    '9b5': ['Dominant 9th ♭5', 'A dominant ninth with a lowered fifth; a whole-tone scale colour.'],
+    '9#5': ['Dominant 9th ♯5', 'A dominant ninth with a raised fifth, also from the whole-tone scale.'],
+
+    '11': ['Dominant 11th', 'Stacked up to the eleventh in theory; in practice the third is usually left out to avoid a minor-ninth clash with the eleventh.'],
+    'm11': ['Minor 11th', 'A minor ninth plus an eleventh. Wide and modern; the eleventh blends well with the minor third.'],
+    'maj7#11': ['Major 7th ♯11', 'A major seventh plus a sharp eleventh; the signature sound of the Lydian mode, bright and floating.'],
+    '7#11': ['Dominant 7th ♯11', 'A dominant seventh plus a sharp eleventh, from the Lydian dominant scale; common in tritone substitution.'],
+    'maj9#11': ['Major 9th ♯11', 'A major ninth plus a sharp eleventh; a fuller Lydian colour.'],
+    '9#11': ['Dominant 9th ♯11', 'A dominant ninth plus a sharp eleventh; the Lydian dominant scale fully spelled out.'],
+
+    '13': ['Dominant 13th', 'A dominant seventh stacked up to the thirteenth (the eleventh is left out by convention). On guitar it is often just 1, 3, ♭7 and 13.'],
+    'maj13': ['Major 13th', 'A major ninth plus a thirteenth (no eleventh); an extremely rich tonic colour.'],
+    'm13': ['Minor 13th', 'A minor seventh stacked all the way to the thirteenth; its seven notes spell out the Dorian scale.'],
+    '7b13': ['Dominant 7th ♭13', 'A dominant seventh plus a minor thirteenth; a common dominant colour in minor keys.'],
+    '13sus4': ['Dominant 13th sus4', 'A dominant thirteenth with a suspended fourth. Open and modern, in the manner of Herbie Hancock.'],
+    '13b9': ['Dominant 13th ♭9', 'The brightness of the thirteenth meets the darkness of the flat ninth; from the half-whole diminished scale.'],
+    '13#11': ['Dominant 13th ♯11', 'Every extension of the Lydian dominant scale.'],
+
+    '7b5b9': ['Dominant 7th ♭5♭9', 'Fifth and ninth both lowered. Highly unstable, and in urgent need of resolution.'],
+    '7b5#9': ['Dominant 7th ♭5♯9', 'An altered dominant that combines a flat fifth with a sharp ninth.'],
+    '7#5b9': ['Dominant 7th ♯5♭9', 'Sharp fifth with flat ninth; at its most dramatic when resolving to a minor tonic.'],
+    '7#5#9': ['Dominant 7th ♯5♯9', 'The archetypal “alt” chord, from the altered (super-Locrian) scale.'],
+  };
+  // 英文名搜索用的词表：7th → seventh / 7，♭5 → flat 5 ……
+  const NUM_WORDS = { '2nd': 'second', '4th': 'fourth', '6th': 'sixth', '7th': 'seventh', '9th': 'ninth', '11th': 'eleventh', '13th': 'thirteenth' };
+  const EN_EXTRA = { '5': 'fifth', 'm7b5': 'ø', '7#5#9': 'altered alt', 'sus2': 'sus sus2', 'sus4': 'sus sus4', 'add9': 'add', 'add11': 'add', '69': 'six nine', 'm69': 'six nine' };
+  function enWords(text) {
+    const words = [];
+    text.toLowerCase().replace(/♭/g, ' flat ').replace(/♯/g, ' sharp ').split(/[^a-z0-9]+/).forEach((w) => {
+      if (!w) return;
+      words.push(w);
+      if (NUM_WORDS[w]) words.push(NUM_WORDS[w], w.replace(/\D+$/, ''));
+    });
+    return words;
+  }
+  TYPES.forEach((x) => {
+    x.en = TYPE_EN[x.id][0];
+    x.descEn = TYPE_EN[x.id][1];
+    x.enWords = enWords(x.en + ' ' + (EN_EXTRA[x.id] || ''));
+  });
+
   const TYPE_BY_ID = {};
   TYPES.forEach((x) => (TYPE_BY_ID[x.id] = x));
 
@@ -317,6 +413,19 @@
     return out.sort((a, b) => rank(a) - rank(b) || a.index - b.index);
   }
 
+  // 按英文名找和弦类型：输入的每个词都要是名称里某个词的开头
+  function nameMatches(text) {
+    const q = enWords(String(text).replace(/\bchords?\b/gi, ' ').replace(/#/g, ' sharp ').replace(/(^|\s)b(?=\d)/g, '$1flat '));
+    if (!q.length || q.join('').length < 3) return [];
+    const hits = TYPES.filter((x) => q.every((w) => x.enWords.some((n) => n.startsWith(w))));
+    const full = q.join(' ');
+    const rank = (x) => {
+      const name = enWords(x.en).join(' ');
+      return name === full ? 0 : q.every((w) => x.enWords.includes(w)) ? 1 : 2;
+    };
+    return hits.sort((a, b) => rank(a) - rank(b) || a.enWords.length - b.enWords.length || a.index - b.index);
+  }
+
   function search(query, curRoot) {
     const out = [];
     const seen = new Set();
@@ -353,6 +462,13 @@
     }
     // 只输入了后缀（如 "m7"、"sus4"、"7"）→ 沿用当前根音
     if (out.length < 14) typeMatches(normSuffix(norm)).forEach((x) => { if (norm) push(curRoot, x); });
+    // 英文名（"minor seventh"、"C half diminished"、"dominant 7 flat 9"）
+    if (out.length < 14) {
+      const rm = /^([A-Ga-g](?:#|b|♯|♭)?)\s+(.+)$/.exec(raw);
+      const tries = [[curRoot, raw]];
+      if (rm) tries.unshift([normalizeRoot(normalizeInput(rm[1][0].toUpperCase() + rm[1].slice(1))), rm[2]]);
+      for (const [r, text] of tries) nameMatches(text).forEach((x) => push(r, x));
+    }
     return out.slice(0, 14);
   }
 
@@ -377,7 +493,7 @@
   function structure(chord) {
     const out = [];
     for (let i = 1; i < chord.tones.length; i++) {
-      out.push(STEP_CN[chord.tones[i].semis - chord.tones[i - 1].semis] || '');
+      out.push((isEn() ? STEP_EN : STEP_CN)[chord.tones[i].semis - chord.tones[i - 1].semis] || '');
     }
     return out;
   }
@@ -453,7 +569,26 @@
   }
 
   function intervalName(semis) {
-    return STEP_CN[((semis % 12) + 12) % 12] || '八度';
+    const k = ((semis % 12) + 12) % 12;
+    return isEn() ? (STEP_EN[k] || 'octave') : (STEP_CN[k] || '八度');
+  }
+
+  /* ---------- 随界面语言变化的名称 ---------- */
+
+  const typeName = (ty) => (isEn() ? ty.en : ty.cn);
+  const typeDesc = (ty) => (isEn() ? ty.descEn : ty.desc);
+  const catName = (cat) => (isEn() ? cat.en : cat.name);
+  // short：英文用缩写（Min 3rd、Perf 5th），窄屏上公式一行才放得下
+  const EN_SHORT = { Major: 'Maj', Minor: 'Min', Perfect: 'Perf', Diminished: 'Dim', Augmented: 'Aug' };
+  function toneName(tone, short) {
+    if (!isEn()) return INTERVAL_CN[tone.token] || '';
+    const n = INTERVAL_EN[tone.token] || '';
+    return short ? n.replace(/^[A-Z][a-z]+(?= )/, (w) => EN_SHORT[w] || w) : n;
+  }
+  // "C 大七和弦" / "C major 7th"
+  function chordName(root, ty) {
+    const n = typeName(ty);
+    return prettyNote(root) + ' ' + (isEn() ? n[0].toLowerCase() + n.slice(1) : n);
   }
 
   CA.Theory = {
@@ -461,5 +596,6 @@
     notePc, prettyNote, prettySuffix, normalizeRoot, spell,
     parseChord, buildChord, search, diatonic, structure, neighbor,
     identify, intervalName,
+    typeName, typeDesc, catName, toneName, chordName,
   };
 })(typeof window !== 'undefined' ? window : globalThis);

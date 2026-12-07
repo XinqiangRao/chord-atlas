@@ -6,7 +6,9 @@
   const LO = 36; // C2
   const HI = 84; // C6
   const WHITE_PC = [0, 2, 4, 5, 7, 9, 11];
-  const INV_NAMES = ['原位', '第一转位', '第二转位', '第三转位', '第四转位', '第五转位', '第六转位'];
+  // 界面文字；没有加载 i18n.js 时（如 Node 测试）直接返回键名
+  const tr = (k, p) => (CA.I18N ? CA.I18N.t(k, p) : k);
+  const invName = (i) => tr('inv', { i });
 
   // 返回 { bass: {midi, tone}, notes: [{midi, tone}] }
   function layout(chord, inv) {
@@ -33,7 +35,7 @@
       });
     }
     const bassTone = tones.find((x) => x.pc === chord.bassPc) ||
-      { role: 'bass', label: '低', name: chord.bass, token: 'bass', pc: chord.bassPc };
+      { role: 'bass', label: tr('bass.dot'), name: chord.bass, token: 'bass', pc: chord.bassPc };
     return { bass: { midi: 36 + chord.bassPc, tone: bassTone }, notes };
   }
 
@@ -63,7 +65,7 @@
     const label = (tone) => (mode === 'name' ? CA.Theory.prettyNote(tone.name || '') : tone.label);
     const fsz = (txt, base) => (txt.length >= 3 ? base * 0.68 : txt.length === 2 ? base * 0.85 : base);
 
-    let h = `<svg class="pn-svg" viewBox="0 0 ${W} ${H}" role="img" aria-label="${chord.pretty} 钢琴键位图">`;
+    let h = `<svg class="pn-svg" viewBox="0 0 ${W} ${H}" role="img" aria-label="${tr('piano.aria', { chord: chord.pretty })}">`;
     h += `<defs>
       <linearGradient id="pnWhite" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#e9e4d8"/><stop offset=".08" stop-color="#fffdf7"/><stop offset=".9" stop-color="#f4efe3"/><stop offset="1" stop-color="#cfc8b8"/></linearGradient>
       <linearGradient id="pnBlack" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#3a3530"/><stop offset=".85" stop-color="#14110e"/><stop offset="1" stop-color="#2b2622"/></linearGradient>
@@ -122,12 +124,12 @@
     const bx = xOf(lay.bass.midi);
     const x1 = xOf(lay.notes[0].midi);
     const x2 = xOf(lay.notes[lay.notes.length - 1].midi);
-    h += `<text class="pn-hand" x="${bx}" y="${H - 8}">左手 · 低音</text>`;
+    h += `<text class="pn-hand" x="${bx}" y="${H - 8}">${tr('piano.lhBass')}</text>`;
     h += `<path class="pn-brace" d="M${x1 - 10} ${KH + 6} v5 H${x2 + 10} v-5"/>`;
-    h += `<text class="pn-hand" x="${(x1 + x2) / 2}" y="${H - 4}">右手 · 和弦</text>`;
+    h += `<text class="pn-hand" x="${(x1 + x2) / 2}" y="${H - 4}">${tr('piano.rhChord')}</text>`;
     h += `</svg>`;
     return h;
   }
 
-  CA.Piano = { layout, render, inversionCount, inversionForBass, inversionBass, INV_NAMES };
+  CA.Piano = { layout, render, inversionCount, inversionForBass, inversionBass, invName };
 })(typeof window !== 'undefined' ? window : globalThis);

@@ -3,6 +3,9 @@
   'use strict';
   const CA = (G.CA = G.CA || {});
 
+  // 界面文字；没有加载 i18n.js 时（如 Node 测试）直接返回键名
+  const tr = (k, p) => (CA.I18N ? CA.I18N.t(k, p) : k);
+
   const TUNING = [40, 45, 50, 55, 59, 64]; // 6 弦 → 1 弦（E A D G B E）
   const MAX_FRET = 15;
   const cache = new Map();
@@ -319,7 +322,7 @@
     const pcTone = new Map();
     if (chord) chord.tones.forEach((x) => pcTone.set(x.pc, x));
     const picking = !!opt.pick; // 点选模式：每个品格都可以点，用来按音识别和弦
-    const aria = picking ? '点选指板上的音来识别和弦' : `${chord.pretty} 吉他指板图`;
+    const aria = picking ? tr('fb.pickAria') : tr('fb.aria', { chord: chord.pretty });
     let h = `<svg class="fb-svg${picking ? ' picking' : ''}" viewBox="0 0 ${W} ${H}" role="img" aria-label="${aria}">`;
     h += `<defs>
       <linearGradient id="fbWood" x1="0" y1="0" x2="0" y2="1">
@@ -426,7 +429,7 @@
         const isActive = voicing && voicing.frets[s] === f;
         let tone = pcTone.get(pc);
         if (!tone && isActive && chord && pc === chord.bassPc) {
-          tone = { role: 'bass', label: '低', name: chord.bass, token: 'bass' };
+          tone = { role: 'bass', label: tr('bass.dot'), name: chord.bass, token: 'bass' };
         }
         if (!tone && isActive && picking) {
           const nm = CA.Theory.PC_PREFERRED[pc];
@@ -482,7 +485,7 @@
       h += `<line class="cb-line" x1="${x0 + s * dx}" x2="${x0 + s * dx}" y1="${y0}" y2="${y0 + rows * dy}"/>`;
     }
     if (base === 1) h += `<rect class="cb-nut" x="${x0 - 1}" y="${y0 - 4}" width="${5 * dx + 2}" height="5" rx="1.5"/>`;
-    else h += `<text class="cb-base" x="${x0 - 9}" y="${y0 + dy / 2}" dy=".36em">${base}品</text>`;
+    else h += `<text class="cb-base" x="${x0 - 9}" y="${y0 + dy / 2}" dy=".36em">${tr('cb.base', { n: base })}</text>`;
     if (v.barre) {
       const y = y0 + (v.barre.fret - base + 0.5) * dy;
       h += `<rect class="cb-barre" x="${x0 + v.barre.from * dx - 7}" y="${y - 7}" width="${(v.barre.to - v.barre.from) * dx + 14}" height="14" rx="7"/>`;
@@ -495,7 +498,7 @@
         continue;
       }
       const pc = (TUNING[s] + f) % 12;
-      const tone = pcTone.get(pc) || { role: 'bass', label: '低', name: chord.bass || '' };
+      const tone = pcTone.get(pc) || { role: 'bass', label: tr('bass.dot'), name: chord.bass || '' };
       if (f === 0) {
         h += `<circle class="cb-open role-${tone.role}" cx="${x}" cy="${y0 - 14}" r="5"/>`;
         continue;

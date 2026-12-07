@@ -1,7 +1,8 @@
 /* 页面状态与交互 */
 (function () {
   'use strict';
-  const { Theory: T, Guitar: GT, Piano: PN, Sound: SD } = window.CA;
+  const { Theory: T, Guitar: GT, Piano: PN, Sound: SD, I18N } = window.CA;
+  const t = I18N.t;
   const $ = (id) => document.getElementById(id);
   const esc = (s) => String(s).replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
 
@@ -99,10 +100,10 @@
     let h = '';
     T.CATEGORIES.forEach((cat) => {
       const items = T.TYPES.filter((x) => x.cat === cat.id);
-      h += `<div class="tgroup"><div class="tgroup-name">${cat.name}<span>${items.length}</span></div>`;
+      h += `<div class="tgroup"><div class="tgroup-name">${T.catName(cat)}<span>${items.length}</span></div>`;
       items.forEach((x) => {
         h += `<button type="button" class="titem${x.id === state.type ? ' on' : ''}" data-type="${x.id}">` +
-          `<b>${rootP}${esc(T.prettySuffix(x.suffix))}</b><span>${x.cn}</span></button>`;
+          `<b>${rootP}${esc(T.prettySuffix(x.suffix))}</b><span>${T.typeName(x)}</span></button>`;
       });
       h += `</div>`;
     });
@@ -131,12 +132,12 @@
       if (i) formula += `<span class="f-sep">·</span>`;
       const simple = T.PC_PREFERRED[x.pc];
       const enh = x.name.length > 2 ? `<em>= ${T.prettyNote(simple)}</em>` : '';
-      formula += `<button type="button" class="f-tone role-${x.role}${x.optional ? ' opt' : ''}" data-pc="${x.pc}" title="${x.cn}${x.optional ? '（吉他上可省略）' : ''}">` +
-        `<span class="f-deg">${x.label}</span><span class="f-name">${T.prettyNote(x.name)}${enh}</span><span class="f-cn">${x.cn}</span></button>`;
+      formula += `<button type="button" class="f-tone role-${x.role}${x.optional ? ' opt' : ''}" data-pc="${x.pc}" title="${x.optional ? t('hero.optional', { name: T.toneName(x) }) : T.toneName(x)}">` +
+        `<span class="f-deg">${x.label}</span><span class="f-name">${T.prettyNote(x.name)}${enh}</span><span class="f-cn">${T.toneName(x, true)}</span></button>`;
     });
 
     // 低音 / 转位
-    let bassRow = `<button type="button" class="chip${!chord.bass ? ' on' : ''}" data-bass="">原位</button>`;
+    let bassRow = `<button type="button" class="chip${!chord.bass ? ' on' : ''}" data-bass="">${t('hero.rootPos')}</button>`;
     chord.tones.slice(1).forEach((x) => {
       const on = chord.bass && T.notePc(chord.bass) === x.pc;
       bassRow += `<button type="button" class="chip${on ? ' on' : ''}" data-bass="${x.name}">/${T.prettyNote(x.name)}</button>`;
@@ -146,34 +147,33 @@
     }
 
     $('hero').innerHTML = `
-      <button type="button" class="hero-nav prev" data-dir="-1" aria-label="上一个和弦" title="上一个和弦（←）">‹</button>
+      <button type="button" class="hero-nav prev" data-dir="-1" aria-label="${t('hero.prev')}" title="${t('hero.prev')} (←)">‹</button>
       <div class="hero-body">
         <div class="hero-left">
-          <div class="kicker">${cat.name}<span>第 ${libIndex} / ${T.ROOTS.length * T.TYPES.length} 个</span></div>
+          <div class="kicker">${T.catName(cat)}<span>${t('hero.index', { i: libIndex, n: T.ROOTS.length * T.TYPES.length })}</span></div>
           <h1><span class="h-root">${rootP}</span><span class="h-suf">${esc(T.prettySuffix(ty.suffix))}</span>${chord.bass ? `<span class="h-bass">/${T.prettyNote(chord.bass)}</span>` : ''}</h1>
-          <div class="hero-cn">${rootP} ${ty.cn}${chord.bass ? `<span class="on-bass">${T.prettyNote(chord.bass)} 低音</span>` : ''}</div>
-          ${alts ? `<div class="alias">也写作 <span>${esc(alts)}</span></div>` : ''}
-          <p class="desc">${ty.desc}</p>
+          <div class="hero-cn">${T.chordName(chord.root, ty)}${chord.bass ? `<span class="on-bass">${t('hero.onBass', { note: T.prettyNote(chord.bass) })}</span>` : ''}</div>
+          ${alts ? `<div class="alias">${t('hero.alias')} <span>${esc(alts)}</span></div>` : ''}
+          <p class="desc">${T.typeDesc(ty)}</p>
         </div>
         <div class="hero-right">
           <div class="formula">${formula}</div>
-          <div class="struct"><b>音程结构</b>${steps.map((s) => `<span>${s}</span>`).join('<i>+</i>')}</div>
-          <div class="bass-row"><b>低音 / 转位</b>${bassRow}</div>
+          <div class="struct"><b>${t('hero.struct')}</b>${steps.map((s) => `<span>${s}</span>`).join('<i>+</i>')}</div>
+          <div class="bass-row"><b>${t('hero.bass')}</b>${bassRow}</div>
         </div>
       </div>
-      <button type="button" class="hero-nav next" data-dir="1" aria-label="下一个和弦" title="下一个和弦（→）">›</button>`;
-    document.title = `${chord.pretty} ${ty.cn} · 和弦典`;
+      <button type="button" class="hero-nav next" data-dir="1" aria-label="${t('hero.next')}" title="${t('hero.next')} (→)">›</button>`;
+    document.title = `${chord.pretty} ${T.typeName(ty)} · ${I18N.BRAND}`;
   }
 
-  const SHAPE_CN = { open: '开放和弦', E: 'E 型', A: 'A 型', D: 'D 型', C: 'C 型' };
   function voicingMeta(v) {
-    const pos = v.hasOpen || !v.base ? '开放把位' : `${v.base} 品`;
+    const pos = v.hasOpen || !v.base ? t('v.open') : t('v.fret', { n: v.base });
     const tags = [];
-    if (v.custom) tags.push('你的按法');
-    if (v.shape) tags.push(SHAPE_CN[v.shape]);
-    else if (v.hasOpen) tags.push('含空弦');
-    if (v.barre) tags.push('横按');
-    if (v.omitted.length) tags.push('省 ' + v.omitted.map((t) => T.prettySuffix(t)).join(' '));
+    if (v.custom) tags.push(t('v.custom'));
+    if (v.shape) tags.push(v.shape === 'open' ? t('v.shape.open') : t('v.shape', { s: v.shape }));
+    else if (v.hasOpen) tags.push(t('v.hasOpen'));
+    if (v.barre) tags.push(t('v.barre'));
+    if (v.omitted.length) tags.push(t('v.omit', { list: v.omitted.map((x) => T.prettySuffix(x)).join(' ') }));
     return { pos, tags };
   }
 
@@ -202,8 +202,8 @@
   }
   function matchNote(r) {
     const bits = [];
-    bits.push(r.bass ? `${T.prettyNote(T.buildChord(r.root, r.type, r.bass).bass)} 在低音` : '根音在低音');
-    if (r.missing.length) bits.push('省略 ' + r.missing.map((t) => T.prettySuffix(t)).join('、') + ' 音');
+    bits.push(r.bass ? t('id.inBass', { note: T.prettyNote(T.buildChord(r.root, r.type, r.bass).bass) }) : t('id.rootBass'));
+    if (r.missing.length) bits.push(t('id.omits', { list: r.missing.map((x) => T.prettySuffix(x)).join(t('list.sep')) }));
     return bits.join(' · ');
   }
   let idMatches = [];
@@ -212,8 +212,8 @@
     const { notes, matches } = identifyNow();
     idMatches = matches;
     if (!notes.length) {
-      box.innerHTML = `<div class="id-empty"><b>在上面的指板上点出你按的音</b>` +
-        `<span>每根弦点一个位置；弦枕左侧是空弦；再点一次取消。没点的弦视为不弹。</span></div>`;
+      box.innerHTML = `<div class="id-empty"><b>${t('id.empty')}</b>` +
+        `<span>${t('id.emptySub')}</span></div>`;
       return;
     }
     const top = matches[0] ? T.buildChord(matches[0].root, matches[0].type, matches[0].bass) : null;
@@ -223,33 +223,33 @@
       if (tone) return { name: T.prettyNote(tone.name.length > 2 ? T.PC_PREFERRED[pc] : tone.name), role: tone.role, deg: tone.label };
       return { name: T.prettyNote(top && pc === top.bassPc ? top.bass : T.PC_PREFERRED[pc]), role: 'bass', deg: '' };
     };
-    let h = `<div class="id-head"><b>你按的音</b><span class="id-notes">` +
+    let h = `<div class="id-head"><b>${t('id.yours')}</b><span class="id-notes">` +
       notes.map((x) => { const n = nameOf(x.pc); return `<span class="role-${n.role}">${n.name}${n.deg ? `<sub>${n.deg}</sub>` : ''}</span>`; }).join('') +
       `</span><code>${GT.fretString({ frets: state.pick })}</code></div>`;
 
     if (!matches.length) {
       const distinct = new Set(notes.map((x) => x.pc)).size;
       let msg;
-      if (distinct === 1) msg = `只有一个音（${nameOf(notes[0].pc).name}），再点一两个音就能判断和弦了。`;
+      if (distinct === 1) msg = t('id.one', { note: nameOf(notes[0].pc).name });
       else if (distinct === 2) {
         const hi = notes.find((x) => x.pc !== notes[0].pc);
-        msg = `两个音之间是<b>${T.intervalName(hi.pc - notes[0].pc)}</b>，还不足以确定和弦，再加一个音试试。`;
-      } else msg = `这组音不对应收录的常见和弦。可以检查有没有点错品，或者去掉一个音再看。`;
+        msg = t('id.two', { iv: T.intervalName(hi.pc - notes[0].pc) });
+      } else msg = t('id.none');
       h += `<p class="id-msg">${msg}</p>`;
       box.innerHTML = h;
       return;
     }
     const m = matches[0];
     h += `<div class="id-main"><button type="button" class="id-top" data-i="0">` +
-      `<span class="id-kicker">${m.exact && matches.length === 1 ? '这是' : '最可能是'}</span>` +
+      `<span class="id-kicker">${m.exact && matches.length === 1 ? t('id.is') : t('id.likely')}</span>` +
       `<span class="id-name">${esc(top.pretty)}</span>` +
-      `<span class="id-cn">${T.prettyNote(top.root)} ${top.type.cn}</span>` +
+      `<span class="id-cn">${T.chordName(top.root, top.type)}</span>` +
       `<span class="id-why">${matchNote(m)}</span>` +
-      `<span class="id-go">查看完整和弦 →</span></button>`;
+      `<span class="id-go">${t('id.open')}</span></button>`;
     if (matches.length > 1) {
-      h += `<div class="id-alts"><b>也可以理解为</b>` + matches.slice(1).map((r, i) => {
+      h += `<div class="id-alts"><b>${t('id.alts')}</b>` + matches.slice(1).map((r, i) => {
         const c = T.buildChord(r.root, r.type, r.bass);
-        return `<button type="button" class="id-alt" data-i="${i + 1}"><strong>${esc(c.pretty)}</strong><span>${c.type.cn} · ${matchNote(r)}</span></button>`;
+        return `<button type="button" class="id-alt" data-i="${i + 1}"><strong>${esc(c.pretty)}</strong><span>${T.typeName(c.type)} · ${matchNote(r)}</span></button>`;
       }).join('') + `</div>`;
     }
     h += `</div>`;
@@ -258,7 +258,7 @@
   function renderGuitar(fresh) {
     const on = state.mode === 'identify';
     $('guitarPanel').classList.toggle('identify', on);
-    $('identifyBtn').innerHTML = on ? '完成' : '<span aria-hidden="true">🎯</span> 点音识别和弦';
+    $('identifyBtn').innerHTML = on ? t('id.done') : `<span aria-hidden="true">🎯</span> ${t('id.btn')}`;
     $('identifyBtn').classList.toggle('on', on);
     renderFretboard(fresh);
     if (on) renderIdentify(); else renderVoicings();
@@ -289,19 +289,19 @@
 
   function renderVoicings() {
     const el = $('voicings');
-    $('voicingCount').textContent = voicings.length ? `共 ${voicings.length} 种` : '';
+    $('voicingCount').textContent = voicings.length ? t('voicings.count', { n: voicings.length }) : '';
     if (!voicings.length) {
-      el.innerHTML = `<p class="empty">这个和弦在标准调弦下没有找到顺手的指法，可参考上方指板上的全部和弦音自行组合。</p>`;
+      el.innerHTML = `<p class="empty">${t('voicings.empty')}</p>`;
       return;
     }
     el.innerHTML = voicings.map((v, i) => {
       const m = voicingMeta(v);
       return `<button type="button" class="vcard${i === state.vi ? ' on' : ''}" data-vi="${i}" aria-pressed="${i === state.vi}">` +
-        (v.best ? `<span class="badge">推荐</span>` : '') +
+        (v.best ? `<span class="badge">${t('v.best')}</span>` : '') +
         GT.renderChordBox(chord, v, state.label) +
         `<span class="v-pos">${m.pos}</span>` +
         `<span class="v-frets${v.maxFret >= 10 ? ' wide' : ''}">${GT.fretString(v)}</span>` +
-        `<span class="v-tags">${m.tags.map((t) => `<i>${t}</i>`).join('')}</span>` +
+        `<span class="v-tags">${m.tags.map((x) => `<i>${x}</i>`).join('')}</span>` +
         `</button>`;
     }).join('');
   }
@@ -314,15 +314,15 @@
     if (state.inv >= n) state.inv = 0;
     let seg = '';
     for (let i = 0; i < n; i++) {
-      seg += `<button type="button" class="${i === state.inv ? 'on' : ''}" data-inv="${i}">${PN.INV_NAMES[i]}</button>`;
+      seg += `<button type="button" class="${i === state.inv ? 'on' : ''}" data-inv="${i}">${PN.invName(i)}</button>`;
     }
     $('invSeg').innerHTML = seg;
     const lay = pianoLayout();
     $('piano').innerHTML = PN.render(chord, lay, state.label);
     const names = lay.notes.map((x) => `<span class="role-${x.tone.role}">${T.prettyNote(x.tone.name)}</span>`).join('<i>–</i>');
     const bassName = T.prettyNote(lay.bass.tone.name || chord.root);
-    $('pianoNotes').innerHTML = `<b>左手</b><span class="role-${lay.bass.tone.role}">${bassName}</span><b>右手</b>${names}` +
-      (state.inv ? `<em>转位采用密集排列（收拢在一个八度内）</em>` : (chord.tones.some((x) => x.semis > 12) ? `<em>九、十一、十三音叠在高八度</em>` : ''));
+    $('pianoNotes').innerHTML = `<b>${t('piano.lh')}</b><span class="role-${lay.bass.tone.role}">${bassName}</span><b>${t('piano.rh')}</b>${names}` +
+      (state.inv ? `<em>${t('piano.close')}</em>` : (chord.tones.some((x) => x.semis > 12) ? `<em>${t('piano.ext')}</em>` : ''));
   }
 
   function renderDiatonic() {
@@ -334,18 +334,27 @@
       return `<button type="button" class="dchip${on ? ' on' : ''}" data-root="${c.root}" data-type="${c.type.id}"><small>${x.numeral}</small>${esc(c.pretty)}</button>`;
     }).join('');
     $('diatonicPanel').innerHTML = `
-      <div class="panel-head"><h2><span class="ico" aria-hidden="true">🎼</span>${rootP} 调的顺阶和弦</h2><span class="hint">点一下直接跳转</span></div>
+      <div class="panel-head"><h2><span class="ico" aria-hidden="true">🎼</span>${t('dia.title', { root: rootP })}</h2><span class="hint">${t('dia.hint')}</span></div>
       <div class="dia">
-        <div class="dia-row"><b>${rootP} 大调 · 三和弦</b><div>${row(d.major, 'triad')}</div></div>
-        <div class="dia-row"><b>${rootP} 大调 · 七和弦</b><div>${row(d.major, 'seventh')}</div></div>
-        <div class="dia-row"><b>${rootP} 小调 · 三和弦</b><div>${row(d.minor, 'triad')}</div></div>
-        <div class="dia-row"><b>${rootP} 小调 · 七和弦</b><div>${row(d.minor, 'seventh')}</div></div>
+        <div class="dia-row"><b>${t('dia.majTriad', { root: rootP })}</b><div>${row(d.major, 'triad')}</div></div>
+        <div class="dia-row"><b>${t('dia.majSeventh', { root: rootP })}</b><div>${row(d.major, 'seventh')}</div></div>
+        <div class="dia-row"><b>${t('dia.minTriad', { root: rootP })}</b><div>${row(d.minor, 'triad')}</div></div>
+        <div class="dia-row"><b>${t('dia.minSeventh', { root: rootP })}</b><div>${row(d.minor, 'seventh')}</div></div>
       </div>`;
   }
 
   function renderToggles() {
     $('labelSeg').querySelectorAll('button').forEach((b) => b.classList.toggle('on', b.dataset.label === state.label));
     $('showAll').checked = state.showAll;
+  }
+
+  // 页面上不随和弦变化的文字（静态标记 + 收录数量 + 语言按钮）
+  function renderStatic() {
+    I18N.apply(document);
+    $('count').innerHTML = t('count', { n: T.ROOTS.length * T.TYPES.length });
+    $('langBtn').textContent = t('lang.switch');
+    $('langBtn').title = t('lang.title');
+    $('langBtn').setAttribute('aria-label', t('lang.title'));
   }
 
   function renderAll() {
@@ -425,13 +434,13 @@
     results = T.search(text, state.root);
     cursor = 0;
     if (!results.length) {
-      sug.innerHTML = `<li class="none">没有找到这个和弦。试试 <b>Cmaj7</b>、<b>F#m7b5</b>、<b>Bb9</b>、<b>D/F#</b> 或 <b>小七</b></li>`;
+      sug.innerHTML = `<li class="none">${t('search.none')}</li>`;
       sug.hidden = false;
       return;
     }
     sug.innerHTML = results.map((r, i) => {
       const c = T.buildChord(r.root, r.type, r.bass);
-      return `<li role="option" class="${i === 0 ? 'on' : ''}" data-i="${i}"><b>${esc(c.pretty)}</b><span>${T.prettyNote(c.root)} ${c.type.cn}</span>` +
+      return `<li role="option" class="${i === 0 ? 'on' : ''}" data-i="${i}"><b>${esc(c.pretty)}</b><span>${T.chordName(c.root, c.type)}</span>` +
         `<em>${c.tones.map((x) => T.prettyNote(x.name)).join(' ')}</em></li>`;
     }).join('');
     sug.hidden = false;
@@ -558,6 +567,12 @@
     renderPiano();
     playPiano('block');
   });
+  $('langBtn').addEventListener('click', () => {
+    I18N.setLang(I18N.lang === 'zh' ? 'en' : 'zh');
+    renderStatic();
+    renderAll();
+    if (!sug.hidden) renderSuggest();
+  });
   $('strum').addEventListener('click', () => strum('strum'));
   $('arp').addEventListener('click', () => strum('arp'));
   $('pianoPlay').addEventListener('click', () => playPiano('block'));
@@ -594,7 +609,7 @@
 
   /* ---------- 启动 ---------- */
 
-  $('count').innerHTML = `共收录 <b>${T.ROOTS.length * T.TYPES.length}</b> 个和弦`;
+  renderStatic();
   const init = readHash() || { root: 'C', type: 'maj', bass: null };
   setChord(init.root, init.type, init.bass);
 })();
