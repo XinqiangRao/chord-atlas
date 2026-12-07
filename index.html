@@ -1,0 +1,97 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>和弦典 · 吉他与钢琴和弦查询</title>
+<meta name="description" content="按乐理收录的吉他与钢琴和弦字典：918 个和弦，指板图、指法、键位、组成音与试听。">
+<link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+
+<header class="topbar">
+  <a class="brand" href="#C-maj" aria-label="和弦典 首页">
+    <span class="brand-mark" aria-hidden="true">♪</span>
+    <span class="brand-name">和弦典</span>
+    <span class="brand-sub">吉他 · 钢琴</span>
+  </a>
+  <div class="search" role="search">
+    <svg class="search-icon" viewBox="0 0 20 20" aria-hidden="true"><circle cx="8.5" cy="8.5" r="5.5"/><path d="M13 13l4.5 4.5"/></svg>
+    <input id="q" type="search" autocomplete="off" autocapitalize="off" spellcheck="false"
+           placeholder="搜索和弦：Cmaj7、F#m7b5、Bb9、D/F#、大七…" aria-label="搜索和弦" aria-controls="suggest">
+    <kbd class="search-kbd">/</kbd>
+    <ul id="suggest" class="suggest" role="listbox" hidden></ul>
+  </div>
+  <button type="button" class="btn top-identify" id="identifyTop" title="在指板上点出你按的音，告诉你这是什么和弦"><span aria-hidden="true">🎯</span><span class="lbl"> 点指板识别和弦</span></button>
+  <div class="count" id="count"></div>
+</header>
+
+<nav class="roots" id="roots" aria-label="根音"></nav>
+
+<div class="layout">
+  <aside class="types" id="types" aria-label="和弦类型"></aside>
+
+  <main class="main">
+    <section class="hero" id="hero"></section>
+
+    <section class="panel" id="guitarPanel">
+      <div class="panel-head">
+        <h2><span class="ico" aria-hidden="true">🎸</span>吉他<small class="id-only">· 点音识别和弦</small></h2>
+        <div class="tools">
+          <div class="seg" id="labelSeg" role="group" aria-label="音点标注">
+            <button type="button" data-label="degree">级数</button>
+            <button type="button" data-label="name">音名</button>
+          </div>
+          <label class="check lookup-only"><input type="checkbox" id="showAll"> 全指板和弦音</label>
+          <button type="button" class="btn primary" id="strum"><span aria-hidden="true">▶</span> 扫弦</button>
+          <button type="button" class="btn" id="arp">分解</button>
+          <button type="button" class="btn id-only" id="pickLoad">载入刚才的指法</button>
+          <button type="button" class="btn id-only" id="pickClear">清空</button>
+          <button type="button" class="btn accent" id="identifyBtn"></button>
+        </div>
+      </div>
+      <div class="fretboard" id="fretboard"></div>
+      <div class="identify-box id-only" id="identifyBox" aria-live="polite"></div>
+      <div class="legend lookup-only">
+        <span><i class="lg root"></i>根音</span>
+        <span><i class="lg chord"></i>和弦音</span>
+        <span><i class="lg color"></i>色彩音（六度与延伸音）</span>
+        <span class="legend-hint">白圈 = 当前指法 · 点击音点可单独试听</span>
+      </div>
+      <div class="voicing-head lookup-only">
+        <h3>常用指法 <small id="voicingCount"></small></h3>
+        <span class="hint">按把位由低到高排列 · ↑ ↓ 切换</span>
+      </div>
+      <div class="voicings lookup-only" id="voicings"></div>
+    </section>
+
+    <section class="panel" id="pianoPanel">
+      <div class="panel-head">
+        <h2><span class="ico" aria-hidden="true">🎹</span>钢琴</h2>
+        <div class="tools">
+          <div class="seg wrap" id="invSeg" role="group" aria-label="转位"></div>
+          <button type="button" class="btn primary" id="pianoPlay"><span aria-hidden="true">▶</span> 齐奏</button>
+          <button type="button" class="btn" id="pianoArp">分解</button>
+        </div>
+      </div>
+      <div class="piano" id="piano"></div>
+      <div class="piano-notes" id="pianoNotes"></div>
+    </section>
+
+    <section class="panel" id="diatonicPanel"></section>
+
+    <footer class="foot">
+      <p>不知道和弦名？点吉他面板里的“点音识别和弦”，在指板上点出你按的音即可反查。</p>
+      <p>快捷键：<kbd>/</kbd> 搜索 · <kbd>←</kbd><kbd>→</kbd> 上 / 下一个和弦 · <kbd>↑</kbd><kbd>↓</kbd> 切换指法 · <kbd>空格</kbd> 试听</p>
+      <p>全部和弦按乐理公式实时推导：音名拼写、吉他指法、钢琴转位与声音均由程序生成，无需联网。</p>
+    </footer>
+  </main>
+</div>
+
+<script src="js/theory.js"></script>
+<script src="js/guitar.js"></script>
+<script src="js/piano.js"></script>
+<script src="js/audio.js"></script>
+<script src="js/app.js"></script>
+</body>
+</html>
